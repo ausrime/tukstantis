@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tūkstančio čempionatas</title><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:dark;--ink:#d5d2ca;--mut:#96958f;--rule:#2e3138;--paper:#1e2126;--bg:#17191d;--red:#d9b070}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:1040px;margin:auto;padding:0 16px 56px}
+header{padding:16px 0 0}
+.lang{display:flex;justify-content:flex-end;gap:4px}
+.lang button{font:inherit;font-size:14px;min-width:44px;min-height:36px;border:0;background:none;color:var(--mut);border-radius:6px;cursor:pointer}
+.years{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.years button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--paper);color:var(--mut);cursor:pointer}
+.years button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.sel{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;gap:12px;align-items:center;font:inherit;font-size:14px;line-height:1.4;text-align:left;padding:10px 16px;border:0;border-radius:12px;background:#343942;color:var(--ink);box-shadow:0 6px 24px #0009;cursor:pointer;z-index:5}
+.sel i{font-style:normal;font-size:20px;line-height:1}
+.grid h3 span{font-weight:400;font-size:14px;color:var(--mut);margin-left:8px}
+.grid>div{transition:opacity .15s}.grid>.off{opacity:.3}svg{cursor:pointer}
+.lang button[aria-pressed=true]{background:#2b2f36;color:var(--ink)}
+h1{font-size:clamp(32px,8vw,52px);line-height:1.15;margin:12px 0;letter-spacing:-.02em;font-weight:600}
+section{margin-top:40px}h2{font-weight:600;font-size:23px;line-height:1.25;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 14px;max-width:44em}
+.box{background:var(--paper);border-radius:12px;padding:18px}
+.recs{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:var(--bg);border-radius:12px;overflow:hidden}
+.recs div{background:var(--paper);padding:14px 16px}.recs div:last-child:nth-child(odd){grid-column:1/-1}
+.recs span,.recs small{display:block;font-size:13px;line-height:1.35;color:var(--mut)}.recs b{font-size:23px;line-height:1.4;font-weight:600}
+@media(min-width:900px){.recs{grid-template-columns:repeat(5,1fr)}.recs div:last-child:nth-child(odd){grid-column:auto}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px 18px;position:relative}
+.grid h3{margin:0 0 4px;font-size:17px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{font-size:12px;fill:var(--mut)}
+.tip{position:absolute;pointer-events:none;background:#343942;color:var(--ink);box-shadow:0 4px 14px #0006;border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.45;white-space:nowrap;z-index:2}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th{font-size:13px;line-height:1.25;color:var(--mut);font-weight:600;text-align:right;vertical-align:bottom;padding:4px 8px 8px;min-width:74px}
+td{text-align:right;padding:8px;border-top:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--paper)}
+.l th,.l td{text-align:left}.l td:nth-child(n+3){white-space:normal;min-width:210px}
+summary{cursor:pointer;font-size:19px;font-weight:700;padding:6px 0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+</style></head><body><main id="app"></main>
+<script>
+// To add a game: add one line to GAMES. s = scores in the order written, b = who used the bomb, n = note [lt, en].
+const GAMES=[
+{"d":"u7","b":[],"s":{"Julys":[20,120,160,180,60,200,220,250,420,490,370,390],"Senelys":[90,110,160,170,230,260,390,430,500,510,520,530],"Jūratys":[180,330,420,440,560,690,720,740,760,790,1000],"Linys":[150,290,310,160,200,250,270,400,520,550,680]},"n":["Jūratys: 1000 užrašuose neįrašytas, patvirtintas vėliau","Final 1000 for Jūratys not written in the book, confirmed later"]},
+{"d":"u6","b":[],"s":{"Senelys":[70,110,180,210,330,340,360,390,430,450,470,530],"Linys":[-120,-240,-120,10,-130,10,20,40,120,240,260,310,510,660,690,710,840,1000],"Aušrinys":[10,130,140,150,190,320,360,480,530,660,800,910]}},
+{"d":"u5","b":[],"s":{"Senelys":[80,140,170,210,240,280,310,330,530,680,720,770,790,810,830],"Julys":[60,120,310,320,200,410,420,500,630,750,810,980],"Linys":[60,150,320,360,390,410,560,630,500,510,530,560,600,620,720,780,960,1000],"Jūratys":[130,190,210,90,110,130,10,-110,-50,130,150,190,210,410,540,560,580,590,730,760]}},
+{"d":"u4","b":["Aušrinys"],"s":{"Linys":[20,80,130,10,30,40,80,200,260,460,580,620,670],"Julys":[40,110,230,320,570,770,800,840,860,880,1000],"Aušrinys":[130,200,90,270,360,470,500,520],"Jūratys":[120,180,300,320,440,480,560,630,780,960]},"n":["Juokais įrašyti 2000 neskaičiuojami","Joke 2000 under Jūratys ignored"]},
+{"d":"u3","b":["Julys"],"s":{"Linys":[-140,-100,-80,0,130,10,20,140,0,120,180,330,210,290],"Senelys":[60,160,270,320,360,390,520,560,760,840,890,1000],"Aušrinys":[40,100,280,360,370,390,440,480,510],"Julys":[10,50,60,-60,-20,80,130,180,300,360,380]}},
+{"d":"u2","b":["Senelys"],"s":{"Senelys":[40,80,130,150,170,230,110,150,410,470],"Linys":[-140,-260,-50,-30,30,150,180,280,150,190,70,330,450,490,520,640,760,880,1000],"Aušrinys":[160,310,320,380,400,290,350,380,270,310,330,400,440,660,810,850]}},
+{"d":"u1","b":["Linys","Aušrinys"],"s":{"Senelys":[150,230,240,280,390,430,560,680,740,750,780,830,960],"Linys":[130,150,260,380,420,480,600,720,740,620,670,690,730,850,1000],"Aušrinys":[20,40,200,230,270,300,430,480,350,390,500,560,450]}},
+{"d":"2022-01-16","b":["Senelys","Aušrinys"],"s":{"Senelys":[-110,-100,30,50,110,180,200,260,390,410,480,510,570,630,660,680,700,720],"Linys":[60,80,130,150,30,-80,40,200,240,290,370,410,430,470,480,600,620,790,890,1000],"Aušrinys":[60,180,230,240,250,410,300,360,380,530,650,700,720,620,660,820,880,760,810],"Fabioys":[20,150,200,310,360,400,420,460,490,530,670,770,800,920]}},
+{"d":"2022-01-18","b":[],"s":{"Senelys":[-100,-90,-40,-30,80,90,130,250,260,380,390],"Linys":[100,250,290,320,380,480,530,590,600,710,810,860,1000],"Fabioys":[20,120,260,300,320,370,470,490,500],"Aušrinys":[40,90,210,320,380,400,290,410,440,630,640]}},
+{"d":"2022-07-27","b":["Julys"],"s":{"Senelys":[50,160,180,240,350,360,380,440,460,580,600,730,790,850,1000],"Julys":[40,80,230,270,390,410,460,510,710,780,870],"Jūratys":[10,180,200,220,320,440,540,560,630,490],"Linys":[170,210,270,390,400,420,430,580,770,790,920]}},
+{"d":"2022-07-29","b":["Julys","Laimys"],"s":{"Julys":[60,210,240,100,200,260,300,440,470,590,720,760,890,1020],"Linys":[10,110,160,320,440,510,570,580,450,320,390,420,460,550,680,890],"Senelys":[60,120,130,250,310,370,430,600,620,630,750,790,870,910],"Laimys":[130,170,50,60,180,420,450,470,350,400,660,780,790,810,550,570,580,640,700]},"n":["Laimėjusiojo rezultatas įrašytas kaip 1020","Winning score written as 1020"]},
+{"d":"2022-10-31","b":["Julys"],"s":{"Julys":[130,190,210,230,270,290,410,310,430,550,700,820,1000],"Senelys":[20,40,160,220,240,410,440,460,500],"Jūratys":[150,160,180,240,120,240,360,490,510,690,700,750,770]}},
+{"d":"2020-11-01","b":["Julys"],"s":{"Julys":[20,50,-70,-50,-10,210,90,150,180,210,100,150,270,430,470,340,350,460,610,630],"Senelys":[10,60,70,120,180,190,210,230,250,310,330,360,380,440,480,490,610,630,750,760],"Linys":[120,270,330,210,240,260,140,200,270,400,540,600,500,550,570,430,640,690,550,620,660,540,580,600,610],"Jūratys":[10,70,190,240,270,390,450,460,630,650,720,850,990,1000]},"n":["Užrašyta 2020 m., bet pagal lapų eilę galėjo būti 2022-11-01","Dated 2020 in the book; page order suggests 2022-11-01"]},
+{"d":"2022-12-27","b":[],"s":{"Senelys":[140,170,200,240,270,290,300,310,460],"Linys":[-140,0,120,200,220,240,380,580,610,620,720,750,780],"Aušrinys":[10,30,60,-60,120,150,320,340,360,530,710,860,1000]}},
+{"d":"2022-12-28","b":[],"s":{"Senelys":[70,90,110,240,280,300,160,280,320,330,340,510,620],"Linys":[-110,0,150,170,180,310,440,490,510,560,440,560,680,560,750,760,860,1000],"Aušrinys":[170,190,250,380,420,550,570,590,700,820,920]}},
+{"d":"2023-02-01","b":["Julys"],"s":{"Linys":[-120,-60,50,170,190,70,190,320,360,250,270,440,500,630,660,720,620],"Julys":[30,150,170,180,260,410,470,350,400,550,670,720,900,1000],"Senelys":[50,100,160,260,310,330,450,490,510,550,610,650]}},
+{"d":"2023-02-02","b":["Julys"],"s":{"Linys":[120,240,250,380,500,560,620,660,680,930,1000],"Julys":[120,140,190,220,280,300,180,200,100,200,390,510,540],"Senelys":[130,170,40,70,90,150,270,310,560,590,690,710]}},
+{"d":"2023-07-02","b":["Aušrinys"],"s":{"Aušrinys":[-110,0,20,110,150,200,240,290,350,480,590,480,520,390,530,550],"Senelys":[50,-80,-60,50,190,210,330,400,450,510,530,630,640,680,720,740,780],"Linys":[40,90,130,170,210,360,390,450,510,400,520,530,650,770,780,820,930,1000],"Fabioys":[20,50,-80,-230,-200,-180,-120,0,50,170,210,80,150,170,220,240,250,100,120,130]}},
+{"d":"2023-07-05","b":["Linys"],"s":{"Senelys":[30,50,80,160,200,230,260,350,450,510,530,580,640,680,800,820,880],"Fabioys":[20,80,100,240,300,320,170,70,130,170,210,220,270,310,210,240,250,430,580,600,710,770,830],"Linys":[200,80,140,160,170,50,60,110,150,280,370,560,440,320,410,430,610,720,820,830,860,740,770,850,890,1000],"Aušrinys":[70,100,-20,100,120,200,90,150,180,290,300,330,510,700,790,580,590,650,660,780,900]}},
+{"d":"2023-07-07","b":["Aušrinys"],"s":{"Senelys":[60,100,140,270,280,380,410,480,650,710],"Linys":[10,80,100,250,350,490,680,780,870,900],"Fabioys":[70,-40,60,90,100,140,170,390,410],"Aušrinys":[110,180,300,360,420,460,640,660,720,840,950,1000]}},
+{"d":"2023-07-09","b":[],"s":{"Senelys":[10,50,120,140,170,190,370,400,480,490,520,570],"Linys":[40,-80,110,200,220,240,390,450,460,480,500,590,710,860,1000],"Fabioys":[20,-120,-70,-50,-20,30,150,280,330,350,380],"Aušrinys":[110,120,230,350,470,520,400,530,600,740,790,810]}},
+{"d":"2023-12-19","b":[],"s":{"Senelys":[60,80,230,250,270,290,370,400,450,480,500,390,510,560],"Linys":[130,30,180,40,240,400,440,470,590,640,530,650,750,790,1000],"Aušrinys":[40,60,80,240,260,150,290,430,470,360,410,440,490,510,580,740]}},
+{"d":"2023-12-25","b":[],"s":{"Senelys":[110,130,150,290,340,360,470,620,670,690,730,740,780],"Linys":[110,-10,70,-50,-30,80,-20,130,280,320,440,470],"Aušrinys":[220,380,500,590,640,510,650,660,700,720,760,780,800,920,1000]}},
+{"d":"2023-12-26","b":["Senelys"],"s":{"Senelys":[130,30,150,180,330,340,380,430,560,570,610,650],"Linys":[70,-40,-140,-250,-230,-160,-300,-410,-330,-310,-410,-350,-190,-150,-130],"Aušrinys":[20,140,200,300,320,390,430,590,490,510,560,670,690,930,1000]}},
+{"d":"2024-02-17","b":["Julys"],"s":{"Julys":[20,30,60,-60,-40,80,130,210,470,630,700,720,730,880],"Senelys":[150,210,220,240,270,350,390,400,460,480,540,560,600,640,680,710],"Linys":[-120,-40,20,70,90,210,220,90,100,220,280,320,380,510,630,670,870,900,1000],"Elzys":[80,140,240,260,300,420,540,550,680,820,960]}},
+{"d":"2024-03-30","b":["Fabioys"],"s":{"Elzys":[10,30,70,130,240,280,400,560,440,500],"Julys":[60,180,380,430,480,610,670,750,770,780,860,910,1000],"Fabioys":[20,90,110,-10,10,170,310,410,420],"Aušrinys":[160,210,330,350,430,470,550,580,600,620,660,720]}},
+{"d":"2024-07-07","b":["Julys"],"s":{"Linys":[50,190,70,190,200,240,260,280,320,420,480,350,370],"Senelys":[120,130,150,170,220,290,300,430,470,570,790,810,830,850,1000],"Julys":[30,50,90,240,360,430,600,620,740,870,990],"Jūratys":[40,120,140,200,240,270,310,450,470,300,430,450,480,540,600]},"n":["Stulpelis „Jūratys/Elzys“ priskirtas žaidėjui Jūratys. Julys: pasikartojęs 90 įskaičiuotas vieną kartą","Column Jūratys/Elzys counted as Jūratys; repeated 90 for Julys logged once"]},
+{"d":"2024-09-01","b":["Aušrinys"],"s":{"Senelys":[150,190,210,230,300,400,420,550,620,700,810,840,900,1000],"Linys":[60,-90,-50,-30,120,180,330,550,780,800,910],"Fabioys":[30,150,40,60,130,20,40,70,170,50,80,-40],"Aušrinys":[70,130,260,370,450,490,530,590,600,630,750,830]}},
+{"d":"2024-12-26","b":[],"s":{"Senelys":[70,240,260,320,350,370,420,540,670,720,760,770,790],"Linys":[130,270,290,320,360,240,120,10,180,200,100,200,260,140,180,300,400],"Aušrinys":[60,200,320,350,390,520,540,570,710,890,1000]}},
+{"d":"2025-07-06","b":[],"s":{"Senelys":[140,150,190,210,240,400,430,460],"Julys":[100,150,180,230,240,270,460,560,700,820,850,870,940,1000],"Elzys":[20,50,170,310,330,350,380,420,500,390,610,660,680],"Linys":[20,-110,40,160,220,300,320,440,450,490,610,640,770,880]},"n":["Linys: pašalintas paskutinis 920 (nuo 880 skaičiuojami tik šaukimo taškai)","Removed a final 920 for Linys (not allowed after 880)"]},
+{"d":"2025-07-07","b":["Julys"],"s":{"Linys":[-130,-20,30,60,80,250,310,430,550,610,500,560,460,500,530,650,690,770,950],"Julys":[60,70,-50,70,-50,-30,70,190,210,110,130,10,70,-50,70],"Senelys":[50,100,130,180,330,450,480,490,540,600,660,740,850,870,900,1000]}},
+{"d":"2025-08-06","b":["Senelys","Linys","Aušrinys"],"s":{"Senelys":[80,170,210,260,280,480,580,630,650,690,710,790,850,870,910,790],"Elzys":[120,140,150,40,160,270,320,350,240,360,400,460,520,650,750,800,820,940],"Linys":[120,0,100,120,130,140,260,380,390,440,500,380,410,470,620,670,790,890,770,800,1000],"Aušrinys":[40,70,110,170,310,330,340,450,500,520,540,580,700,720,760,870,930]}},
+{"d":"2025-11-25","b":[],"s":{"Senelys":[130,170,210,230,250,290,420,460,580,610,730],"Linys":[40,90,240,120,-20,120,140,150,350,440,470,490,600,640,760,880,1000],"Aušrinys":[20,160,320,370,510,550,430,550,570,670,700,730]}},
+{"d":"2025-12-01","b":[],"s":{"Senelys":[120,150,180,330,350,410,520,630,690,710,730,880],"Linys":[10,-100,-80,-60,100,-10,110,160,200,340,460,480,630,750,640,690,890,1000],"Aušrinys":[100,170,290,410,470,490,510,400,250,410,430,460,510,610,620]}},
+{"d":"2025-12-04","b":["Senelys"],"s":{"Senelys":[20,90,150,180,300,340,380,500,520,640,520],"Linys":[120,140,300,340,240,250,390,450,560,600,720,860,880,1000],"Aušrinys":[10,-100,-90,90,140,320,330,390,410,420,460,480]}},
+{"d":"2025-12-18","b":["Linys","Julys","Jūratys"],"s":{"Linys":[-130,-120,-110,-50,100,130,140,180,270,310,330,460,470,500,360,260,300,320,550,610,660,720,840,880],"Senelys":[50,120,160,180,240,260,310,370,450,500,520,560,590,660,670,680,740,760,800,860],"Julys":[50,80,200,210,330,220,240,340,380,240,390,420,490,660,730,750,810,980,1000],"Jūratys":[-110,-70,10,210,350,380,440,500,370,510,520,550,570,610,730,750,920,810,860,880]},"n":["Linys: du paskutiniai rezultatai perkelti iš šoninio stulpelio","Linys's last two scores carried over from the side column"]},
+{"d":"2025-12-19","b":[],"s":{"Linys":[90,150,190,420,440,460,580,720,780,920,1000],"Senelys":[10,30,120,140,200,260,330,370,460,480],"Julys":[-160,-10,40,100,250,300,320,450,510,600],"Jūratys":[60,180,250,470,350,400,270,350,390]}},
+{"d":"2025-12-23","b":["Senelys"],"s":{"Senelys":[40,110,280,310,330],"Linys":[140,200,260,380,270,310,320],"Aušrinys":[60,180,320,380,570,590,780,860,1000]}},
+{"d":"2026-03-31","b":["Aušrinys"],"s":{"Senelys":[120,170,280,340,350,390,490,520,630,750,770,990,1000],"Linys":[20,-140,-100,-210,-320,-220,-200,-310,-270,-140,-90,-190,-40,-20,-10,-190,-140,-120,-70,-170,-110],"Aušrinys":[110,-20,20,60,80,190,230,370,400,440,580,600,740,880]},"n":["Aušrinys: pašalintas paskutinis 900 (nuo 880 skaičiuojami tik šaukimo taškai)","Removed a final 900 for Aušrinys (not allowed after 880)"]},
+{"d":"2026-04-12","b":["Senelys","Linys"],"s":{"Senelys":[40,150,350,390,520,770,790,820,880,1000],"Linys":[-250,-140,60,70,170,50,60,180,330,450,560,620,660,830,930],"Aušrinys":[60,70,90,190,210,430,540,560,580,640,750,880]}},
+{"d":"2026-11-03","b":["Julys"],"s":{"Julys":[80,190,230,350,390,440,480,510,600],"Senelys":[10,40,80,120,190,220,240],"Jūratys":[200,300,320,340,470,530,590,600,610,730,850,1000],"Linys":[20,-100,-60,70,190,230,290,120,300,350,360]},"n":["Julys: pašalintas 70 po 80 (rašymo klaida)","Removed a 70 after 80 for Julys (writing mistake)"]},
+{"d":"2026-12-18","b":["Senelys"],"s":{"Senelys":[30,100,300,320,440,460,480],"Linys":[120,10,-120,-100,20,170,270,300,360,250,440],"Aušrinys":[30,70,170,260,500,550,670,730,850,880,1000]}},
+{"d":"2026-12-22","b":["Senelys"],"s":{"Senelys":[130,250,290,310,350,470,370,500,620,640,760,790],"Linys":[10,20,70,100,110,380,530,740,800,820,830,940,1000],"Aušrinys":[70,100,260,380,530,420,520,560,600,630,750,810,830,890]}}
+];
+const ORDER=['Linys','Senelys','Aušrinys','Julys','Jūratys','Fabioys','Elzys','Laimys'];
+const COL=['#7ea6d9','#7dba9b','#d6ad6c','#aebb6c','#a698d1','#d58a80','#cf96b6','#c99673'];
+const col=p=>COL[Math.max(0,ORDER.indexOf(p))%COL.length];
+const T={
+lt:{title:'Tūkstančio čempionatas',
+rec:'Titulai ir rekordai',recs:n=>`Dėl titulų pagal dažnumą varžosi sužaidę bent ${n} ${n===1?'partiją':'partijas'}.`,allY:'Visi metai',flt:'Metai',clr:'Panaikinti pasirinkimą',
+wins:['Laimėtojas',v=>`${v[0]} % žaidimų (${v[1]} iš ${v[2]})`],risk:['Labiausiai rizikuoja',v=>`Nepavykusių šaukimų per partiją: ${v}`],safe:['Atsargiausiai žaidžia',v=>`Nepavykusių šaukimų per partiją: ${v}`],bomb:['Kryžių karalius',v=>`Kryžius dėtas ${v} % partijų`],big:['Dažniausiai surenka 200+',v=>`Tokių ėjimų: ${v}`],round:['Geriausias ėjimas',(v,g)=>`+${v} (${g})`],fail:['Didžiausias minusas',(v,g)=>`${v} (${g})`],low:['Žemiausias rezultatas',(v,g)=>`${v} (${g})`],back:['Didžiausias sugrįžimas',(v,g)=>`Pergalė nuo ${v} (${g})`],fast:['Greičiausia pergalė',(v,g)=>`Ėjimai: ${v} (${g})`],
+cur:'Kelias iki 1000',curs:'Plona linija - viena partija. Stora linija - žaidėjo vidurkis. Užvedus ant linijos ta pati partija išryškės pas kitus ją žaidusius.',score:'Taškai',won:'Pergalė',fin:'Baigė su',
+sty:'Žaidėjų statistika',stys:'Nepavykęs šaukimas – kai taškų sumažėja.',
+cols:['Žaidėjas','Pergalės','Laimėta partijų','Nepavykę šaukimai per partiją','Nepavykę šaukimai','Prarasti taškai','Partijos be minusų','Partijos žemiau nulio','Ėjimai po 200+','Kryžiai','Pergalės su kryžiumi'],
+yr:'Pergalės pagal metus',yrs:'Partijos be datos priskirtos 2021 metams. 2020 metais pažymėta partija galėjo vykti ir 2022 m. lapkritį.',yc:['Metai','Partijos'],
+all:'Visos partijos',ac:['Partija','Laimėjo','Rezultatai','Kryžiai','Pastaba'],none:'nėra',und:n=>`Be datos ${n} (2021?)`},
+en:{title:'The 1000 championship',
+rec:'Titles and records',recs:n=>`Titles based on rates need at least ${n} ${n===1?'game':'games'}.`,allY:'All years',flt:'Year',clr:'Clear selection',
+wins:['Champion',v=>`${v[0]}% of games (${v[1]} of ${v[2]})`],risk:['Biggest risk taker',v=>`${v} failed bids per game`],safe:['Safest player',v=>`${v} failed bids per game`],bomb:['Bomb king',v=>`Bomb used in ${v}% of games`],big:['Most rounds of 200+',v=>`${v} of them`],round:['Best round',(v,g)=>`+${v} (${g})`],fail:['Biggest failed bid',(v,g)=>`${v} (${g})`],low:['Lowest score',(v,g)=>`${v} (${g})`],back:['Greatest comeback',(v,g)=>`Won from ${v} (${g})`],fast:['Fastest win',(v,g)=>`Rounds: ${v} (${g})`],
+cur:'The road to 1000',curs:"Each thin line is one game. The thick line is the player's average. Hover over a line to highlight the same game for the others who played it.",score:'Score',won:'Won',fin:'Finished on',
+sty:'Player stats',stys:"A failed bid is any drop in score.",
+cols:['Player','Wins','Win rate','Failed bids per game','Failed bids','Points lost','Games with no failed bid','Games below zero','Rounds of 200+','Bombs','Wins after bomb'],
+yr:'Wins by year',yrs:'Undated games are counted as 2021. The game dated 2020 may really be from November 2022.',yc:['Year','Games'],
+all:'All games',ac:['Game','Winner','Final scores','Bombs','Note'],none:'none',und:n=>`Undated ${n} (2021?)`}};
+let L='lt';try{L=localStorage.getItem('lang')||L}catch{}
+const q=new URLSearchParams(location.search).get('lang');if(T[q])L=q;if(!T[L])L='lt';
+const fmt=v=>String(v).replace('-','−').replace('.',L==='lt'?',':'.');
+const end=a=>a[a.length-1],year=g=>g.d.startsWith('u')?'2021?':g.d.slice(0,4);
+const best=(a,f)=>a.reduce((x,y)=>f(y)>f(x)?y:x);
+function stats(GS){
+const P={};
+for(const g of GS)for(const [p,s] of Object.entries(g.s)){
+  const o=P[p]??={p,g:[],f:0,lost:0,big:0,w:0,b:0,bw:0,clean:0,below:0,sum:0};
+  const win=end(s)>=1000,ch=s.map((v,i)=>v-(i?s[i-1]:0)),bomb=g.b.includes(p);
+  o.g.push({g,win,ch,s});o.w+=win;o.b+=bomb;o.bw+=bomb&&win;
+  const neg=ch.filter(c=>c<0);o.f+=neg.length;o.lost-=neg.reduce((a,b)=>a+b,0);o.clean+=!neg.length;o.below+=Math.min(...s)<0;
+  ch.forEach((c,i)=>{if(s[i]<1000){o.big+=c>=200}});
+}
+const R=Object.values(P).map(o=>({...o,n:o.g.length,r:Math.round(100*o.w/o.g.length),fp:Math.round(100*o.f/o.g.length)/100})).sort((a,b)=>b.w-a.w||b.n-a.n);
+const need=Math.min(5,Math.ceil(GS.length/2)),reg=R.filter(o=>o.n>=need),ent=R.flatMap(o=>o.g.flatMap(g=>g.s.map((v,i)=>({p:o.p,g:g.g,win:g.win,v,c:g.ch[i]})))).filter(e=>e.v<1000);
+const REC=(()=>{const z=best(reg,o=>o.w/o.n),a=best(reg,o=>o.fp),b=best(reg,o=>-o.fp),c=best(reg,o=>o.b/o.n),d=best(R,o=>o.big),e=best(ent,x=>x.c),f=best(ent,x=>-x.c),h=best(ent,x=>-x.v),i=best(ent.filter(x=>x.win),x=>-x.v),k=best(R.flatMap(o=>o.g.filter(g=>g.win).map(g=>({p:o.p,g:g.g,v:g.s.length}))),x=>-x.v);
+return [['wins',z.p,[z.r,z.w,z.n]],['risk',a.p,a.fp],['safe',b.p,b.fp],['bomb',c.p,Math.round(100*c.b/c.n)],['big',d.p,d.big],['round',e.p,e.c,e.g],['fail',f.p,f.c,f.g],['low',h.p,h.v,h.g],['back',i.p,i.v,i.g],['fast',k.p,k.v,k.g]].filter(([k,,v])=>!(['bomb','big'].includes(k)&&!v||['back','low','fail'].includes(k)&&v>=0))})();
+return {R,REC,need}}
+let Y0=null,pin=null;
+const W=300,H=196,m={l:40,r:6,t:10,b:8},LO=Math.min(0,...GAMES.flatMap(g=>Object.values(g.s).flat())),X=t=>m.l+t*(W-m.l-m.r),Y=v=>m.t+(1000-Math.min(1000,v))/(1000-LO)*(H-m.t-m.b);
+const at=(s,t)=>{const x=t*(s.length-1),i=Math.floor(x);return s[i]+(x-i)*((s[i+1]??s[i])-s[i])};
+const line=a=>a.map((v,i)=>(i?'L':'M')+X(i/(a.length-1)).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+function draw(){
+  const GS=Y0?GAMES.filter(g=>year(g)===Y0):GAMES,{R,REC,need}=stats(GS),open=document.querySelector('details')?.open;
+  if(pin&&!GS.includes(pin))pin=null;
+  const t=T[L],name=g=>g.d.startsWith('u')?t.und(g.d.slice(1)):g.d;
+  document.documentElement.lang=L;document.title=t.title;
+  const tr=(a,h='td')=>'<tr>'+a.map(v=>`<${h}>${v}</${h}>`).join('')+'</tr>',tab=(h,b,c='')=>`<div class="box sc ${c}" tabindex="0"><table><thead>${tr(h,'th')}</thead><tbody>${b.map(r=>tr(r)).join('')}</tbody></table></div>`;
+  const W1=R.filter(o=>o.w).map(o=>o.p),ys=[...new Set(GAMES.map(year))].sort();
+  const cur=[...R].sort((a,b)=>ORDER.indexOf(a.p)-ORDER.indexOf(b.p));
+  document.getElementById('app').innerHTML=`<header><div class="lang">${['lt','en'].map(k=>`<button type="button" data-l="${k}" aria-pressed="${k===L}">${k.toUpperCase()}</button>`).join('')}</div><h1>${t.title}</h1><div class="years" role="group" aria-label="${t.flt}">${['',...ys].map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===(Y0||'')}">${y||t.allY}</button>`).join('')}</div></header>
+<section><h2>${t.rec}</h2><p class="sub">${t.recs(need)}</p><div class="recs">${REC.map(([k,p,v,g])=>`<div><span>${t[k][0]}</span><b style="color:${col(p)}">${p}</b><small>${t[k][1](Array.isArray(v)?v:fmt(v),g&&(g.d.startsWith('u')?year(g):g.d))}</small></div>`).join('')}</div></section>
+<section><h2>${t.cur}</h2><p class="sub">${t.curs}</p><div class="box"><div class="grid">${cur.map((o,k)=>`<div><h3>${o.p}<span></span></h3><svg viewBox="0 0 ${W} ${H}" data-k="${k}" role="img" aria-label="${o.p}: ${t.cur}">${[-400,0,500,1000].map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'#2b2e35':'#777872'}" ${v?'':'stroke-dasharray="4 3"'}/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join('')}<g fill="none" stroke="${col(o.p)}">${o.g.map(g=>`<path class="g" d="${line([0,...g.s])}" opacity="${o.n>5?.38:.65}"/>`).join('')}${o.n>1?`<path class="avg" stroke-width="3.5" d="${line(d21.map(x=>o.g.reduce((a,g)=>a+at([0,...g.s],x),0)/o.n))}"/>`:''}</g></svg></div>`).join('')}<div class="tip" hidden></div></div></div></section>
+<section><h2>${t.sty}</h2><p class="sub">${t.stys}</p>${tab(t.cols,R.map(o=>[`<b>${o.p}</b>`,`${o.w} / ${o.n}`,o.r+(L==='lt'?' %':'%'),fmt(o.fp),o.f,o.lost.toLocaleString(L==='lt'?'lt':'en'),`${o.clean} / ${o.n}`,`${o.below} / ${o.n}`,o.big,o.b,o.bw]))}</section>
+${Y0?'':`<section><h2>${t.yr}</h2><p class="sub">${t.yrs}</p>${tab([...t.yc,...W1],ys.map(y=>{const a=GAMES.filter(g=>year(g)===y);return [y,a.length,...W1.map(p=>a.filter(g=>end(g.s[p]||[0])>=1000).length)]}))}</section>`}
+<section><details ${open?'open':''}><summary>${t.all} (${GS.length})</summary>${tab(t.ac,[...GS].reverse().map(g=>{const s=Object.entries(g.s).sort((a,b)=>end(b[1])-end(a[1]));return [name(g),s[0][0],s.map(([p,v])=>`${p} ${fmt(end(v))}`).join(', '),g.b.join(', ')||t.none,g.n?g.n[L==='lt'?0:1]:'']}),'l')}</details></section><button type="button" class="sel" hidden></button>`;
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('lang',L)}catch{}draw();document.querySelector(`[data-l=${L}]`).focus()});
+  document.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{Y0=b.dataset.y||null;draw();document.querySelector(`[data-y="${Y0||''}"]`).focus()});
+  const tip=document.querySelector('.tip'),grid=tip.parentNode,sel=document.querySelector('.sel'),svs=[...document.querySelectorAll('svg')];
+  // highlight one game in every chart; charts of players who weren't in it fade
+  const show=game=>svs.forEach(sv=>{const o=cur[sv.dataset.k],mine=game&&o.g.find(g=>g.g===game),box=sv.parentNode;
+    box.classList.toggle('off',!!game&&!mine);
+    box.querySelector('h3 span').textContent=mine?`${fmt(end(mine.s))}${mine.win?' · '+t.won:''}`:'';
+    sv.querySelectorAll('.g').forEach((p,i)=>{const on=mine&&o.g[i]===mine;p.setAttribute('opacity',on?1:mine?.12:o.n>5?.38:.65);p.setAttribute('stroke-width',on?2.6:1)});
+    sv.querySelector('.avg')?.setAttribute('opacity',mine?.35:1)});
+  const bar=()=>{sel.hidden=!pin;if(pin){sel.setAttribute('aria-label',t.clr);sel.innerHTML=`<span><b>${name(pin)}</b><br>${Object.entries(pin.s).sort((a,b)=>end(b[1])-end(a[1])).map(([p,v])=>`${p} ${fmt(end(v))}`).join(', ')}</span><i aria-hidden="true">×</i>`}};
+  sel.onclick=()=>{pin=null;show(null);bar()};
+  svs.forEach(sv=>{const o=cur[sv.dataset.k];let hit;
+    const near=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;let bd=1e9,b;
+      o.g.forEach(g=>[0,...g.s].forEach((v,k,a)=>{const d=(X(k/(a.length-1))-x)**2+(Y(v)-y)**2;if(d<bd){bd=d;b=[g,v]}}));return b};
+    const mv=e=>{hit=near(e);show(hit[0].g);
+      tip.hidden=false;tip.innerHTML=`<b>${name(hit[0].g)}</b><br>${t.score}: ${fmt(hit[1])}<br>${hit[0].win?t.won:t.fin+' '+fmt(end(hit[0].s))}`;
+      const q=grid.getBoundingClientRect(),px=e.clientX-q.left;tip.style.left=Math.max(0,Math.min(q.width-tip.offsetWidth,px-tip.offsetWidth/2))+'px';tip.style.top=(e.clientY-q.top-tip.offsetHeight-14)+'px'};
+    sv.onpointermove=e=>{if(e.pointerType==='mouse')mv(e)};
+    sv.onpointerleave=()=>{tip.hidden=true;show(pin)};
+    sv.onclick=e=>{const g=near(e)[0].g;pin=pin===g?null:g;show(pin);bar()}});
+  show(pin);bar();
+}
+const d21=Array.from({length:21},(_,i)=>i/20);
+draw();
+</script></body></html>
